@@ -1,0 +1,44 @@
+```{r}
+question = "What is the capital of France?"
+answer = "Paris"
+answer = "London"
+answer = "Berlin"
+answer = "Madrid"
+correct = 1
+```
+
+```{r}
+question = "Which programming language is known as the 'language of the web'?"
+answer = "Python"
+answer = "JavaScript"
+answer = "Java"
+answer = "C++"
+correct = 2
+```
+
+```{r}
+question = "What is the chemical symbol for gold?"
+answer = "Ag"
+answer = "Au"
+answer = "Fe"
+answer = "Cu"
+correct = 2
+```
+
+```{r}
+question = "Who wrote the novel 'Pride and Prejudice'?"
+answer = "Charles Dickens"
+answer = "Jane Austen"
+answer = "William Shakespeare"
+answer = "Mark Twain"
+correct = 2
+```
+
+```{r}
+question = "What is the largest planet in our solar system?"
+answer = "Earth"
+answer = "Mars"
+answer = "Jupiter"
+answer = "Saturn"
+correct = 3
+``` 

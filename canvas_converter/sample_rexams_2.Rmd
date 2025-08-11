@@ -1,0 +1,44 @@
+```{r}
+question = "What is the square root of 144?"
+answer = "10"
+answer = "12"
+answer = "14"
+answer = "16"
+correct = 2
+```
+
+```{r}
+question = "Which planet is closest to the Sun?"
+answer = "Venus"
+answer = "Mercury"
+answer = "Earth"
+answer = "Mars"
+correct = 2
+```
+
+```{r}
+question = "What is the chemical formula for water?"
+answer = "H2O"
+answer = "CO2"
+answer = "O2"
+answer = "N2"
+correct = 1
+```
+
+```{r}
+question = "Who painted the Mona Lisa?"
+answer = "Vincent van Gogh"
+answer = "Pablo Picasso"
+answer = "Leonardo da Vinci"
+answer = "Michelangelo"
+correct = 3
+```
+
+```{r}
+question = "What is the largest ocean on Earth?"
+answer = "Atlantic Ocean"
+answer = "Indian Ocean"
+answer = "Arctic Ocean"
+answer = "Pacific Ocean"
+correct = 4
+``` 

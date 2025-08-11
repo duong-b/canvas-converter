@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RExams to Canvas Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 40px;
+        }
+        
+        .upload-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .file-upload {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 40px;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .file-upload:hover {
+            border-color: #4facfe;
+            background-color: #f8f9ff;
+        }
+        
+        .file-upload.dragover {
+            border-color: #4facfe;
+            background-color: #f0f8ff;
+        }
+        
+        .file-upload input[type="file"] {
+            display: none;
+        }
+        
+        .upload-icon {
+            font-size: 3em;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+        
+        .upload-text {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .preview-section {
+            margin-top: 40px;
+            display: none;
+        }
+        
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .question-card {
+            border: 1px solid #eee;
+            border-radius: 15px;
+            padding: 20px;
+            background: #fafafa;
+        }
+        
+        .question-image {
+            width: 100%;
+            height: 150px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        
+        .question-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .choices-list {
+            list-style: none;
+        }
+        
+        .choices-list li {
+            padding: 8px 12px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #ddd;
+        }
+        
+        .choices-list li.correct {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+        
+        .download-section {
+            margin-top: 40px;
+            text-align: center;
+            display: none;
+        }
+        
+        .download-options {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4facfe;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .file-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .file-summary {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .file-summary h3 {
+            margin-bottom: 15px;
+            color: #495057;
+        }
+        
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: white;
+            border-left: 4px solid #ddd;
+        }
+        
+        .file-item.success {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+        
+        .file-item.error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+        
+        .file-item .filename {
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .file-item .status {
+            font-size: 0.9em;
+        }
+        
+        .file-item.success .status {
+            color: #155724;
+        }
+        
+        .file-item.error .status {
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>RExams to Canvas Converter</h1>
+            <p>Convert your RExams test banks to Canvas-compatible format with question text as images</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="upload-section">
+                <h2>Upload RExams File</h2>
+                <p>Supported formats: .Rmd, .rmd, .txt, .md</p>
+                
+                <div class="file-upload" id="fileUpload">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Drag and drop your files here or click to browse</div>
+                    <input type="file" id="fileInput" accept=".Rmd,.rmd,.txt,.md" multiple>
+                    <button class="btn" onclick="document.getElementById('fileInput').click()">Choose Files</button>
+                </div>
+                
+                <button class="btn" id="previewBtn" onclick="previewFile()" disabled>Preview Questions</button>
+                <button class="btn btn-secondary" id="convertBtn" onclick="convertFile()" disabled>Convert to Canvas</button>
+            </div>
+            
+            <div class="status" id="status"></div>
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Processing your file...</p>
+            </div>
+            
+            <div class="file-info" id="fileInfo"></div>
+            
+            <div class="preview-section" id="previewSection">
+                <h2>Question Preview</h2>
+                <div class="preview-grid" id="previewGrid"></div>
+            </div>
+            
+            <div class="download-section" id="downloadSection">
+                <h2>Download Converted Files</h2>
+                <p>Choose your preferred format for Canvas import:</p>
+                
+                <div class="download-options">
+                    <button class="btn" onclick="downloadFile('canvas_csv')">Canvas CSV</button>
+                    <button class="btn" onclick="downloadFile('qti_xml')">QTI XML</button>
+                    <button class="btn" onclick="downloadFile('zip_package')">Complete Package (ZIP)</button>
+                </div>
+                
+                <div class="file-info" id="downloadInfo">
+                    <h3>Import Instructions:</h3>
+                    <ol>
+                        <li><strong>Canvas CSV:</strong> Use Canvas Quiz Import feature</li>
+                        <li><strong>QTI XML:</strong> Use Canvas QTI Import feature</li>
+                        <li><strong>Complete Package:</strong> Extract and follow README instructions</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFiles = null;
+        let convertedQuestions = null;
+        
+        // File upload handling
+        const fileUpload = document.getElementById('fileUpload');
+        const fileInput = document.getElementById('fileInput');
+        const previewBtn = document.getElementById('previewBtn');
+        const convertBtn = document.getElementById('convertBtn');
+        
+        fileUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUpload.classList.add('dragover');
+        });
+        
+        fileUpload.addEventListener('dragleave', () => {
+            fileUpload.classList.remove('dragover');
+        });
+        
+        fileUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUpload.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(Array.from(files));
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(Array.from(e.target.files));
+            }
+        });
+        
+        function handleFileSelect(files) {
+            currentFiles = files;
+            previewBtn.disabled = false;
+            convertBtn.disabled = false;
+            
+            const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+            const fileNames = files.map(f => f.name).join(', ');
+            
+            showStatus(`${files.length} file(s) selected (${(totalSize / 1024).toFixed(1)} KB total)`, 'success');
+            showFileInfo(`Ready to process: ${fileNames}`);
+        }
+        
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+        }
+        
+        function showFileInfo(info) {
+            const fileInfo = document.getElementById('fileInfo');
+            fileInfo.textContent = info;
+            fileInfo.style.display = 'block';
+        }
+        
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+        
+        async function previewFile() {
+            if (!currentFiles || currentFiles.length === 0) return;
+            
+            showLoading(true);
+            showStatus('Previewing questions...', 'success');
+            
+            const formData = new FormData();
+            currentFiles.forEach(file => {
+                formData.append('files', file);
+            });
+            
+            try {
+                const response = await fetch('/preview', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showPreview(result.preview, result.total_questions, result.files_processed);
+                    showStatus(`Preview generated for ${result.total_questions} questions from ${result.files_processed.length} files`, 'success');
+                } else {
+                    showStatus(result.error, 'error');
+                }
+            } catch (error) {
+                showStatus(`Preview failed: ${error.message}`, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        function showPreview(preview, totalQuestions, filesProcessed) {
+            const previewSection = document.getElementById('previewSection');
+            const previewGrid = document.getElementById('previewGrid');
+            
+            previewGrid.innerHTML = '';
+            
+            // Add file processing summary
+            if (filesProcessed && filesProcessed.length > 0) {
+                const summaryDiv = document.createElement('div');
+                summaryDiv.className = 'file-summary';
+                summaryDiv.innerHTML = `
+                    <h3>Files Processed (${filesProcessed.length})</h3>
+                    <div class="file-list">
+                        ${filesProcessed.map(file => `
+                            <div class="file-item ${file.status}">
+                                <span class="filename">${file.filename}</span>
+                                <span class="status">${file.status === 'success' ? 
+                                    `✓ ${file.questions_count} questions` : 
+                                    `✗ Error: ${file.error}`}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                previewGrid.appendChild(summaryDiv);
+            }
+            
+            preview.forEach((question, index) => {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'question-card';
+                
+                const imageData = question.question_text.data;
+                const choices = question.answers.map((answer, i) => 
+                    `<li class="${answer.weight === 100 ? 'correct' : ''}">${answer.text}</li>`
+                ).join('');
+                
+                questionCard.innerHTML = `
+                    <div class="question-image">
+                        <img src="data:image/png;base64,${imageData}" alt="Question ${index + 1}">
+                    </div>
+                    <h4>Question ${index + 1}</h4>
+                    <ul class="choices-list">${choices}</ul>
+                `;
+                
+                previewGrid.appendChild(questionCard);
+            });
+            
+            previewSection.style.display = 'block';
+        }
+        
+        function showFileProcessingSummary(filesProcessed) {
+            if (!filesProcessed || filesProcessed.length === 0) return;
+            
+            const summaryDiv = document.createElement('div');
+            summaryDiv.className = 'file-summary';
+            summaryDiv.innerHTML = `
+                <h3>Processing Summary</h3>
+                <div class="file-list">
+                    ${filesProcessed.map(file => `
+                        <div class="file-item ${file.status}">
+                            <span class="filename">${file.filename}</span>
+                            <span class="status">${file.status === 'success' ? 
+                                `✓ ${file.questions_count} questions` : 
+                                `✗ Error: ${file.error}`}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            // Insert after the status message
+            const statusDiv = document.getElementById('status');
+            statusDiv.parentNode.insertBefore(summaryDiv, statusDiv.nextSibling);
+        }
+        
+        async function convertFile() {
+            if (!currentFiles || currentFiles.length === 0) return;
+            
+            showLoading(true);
+            showStatus('Converting to Canvas format...', 'success');
+            
+            const formData = new FormData();
+            currentFiles.forEach(file => {
+                formData.append('files', file);
+            });
+            
+            try {
+                const response = await fetch('/convert', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Store the full result for download (contains output_files)
+                    convertedQuestions = result;
+                    showStatus(result.message, 'success');
+                    document.getElementById('downloadSection').style.display = 'block';
+                    
+                    // Show file processing summary
+                    showFileProcessingSummary(result.files_processed);
+                } else {
+                    showStatus(result.error, 'error');
+                }
+            } catch (error) {
+                showStatus(`Conversion failed: ${error.message}`, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        async function downloadFile(fileType) {
+            if (!convertedQuestions) return;
+            
+            try {
+                const response = await fetch(`/download/${fileType}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        output_files: convertedQuestions.output_files
+                    })
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = response.headers.get('Content-Disposition').split('filename=')[1];
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                    showStatus('File downloaded successfully!', 'success');
+                } else {
+                    const error = await response.json();
+                    showStatus(`Download failed: ${error.error}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`Download failed: ${error.message}`, 'error');
+            }
+        }
+    </script>
+</body>
+</html> 

@@ -1,0 +1,29 @@
+
+Question
+========
+A researcher tested pain threshold for women with different natural hair colors -- light blonde, dark blonde, light brunette, and dark brunette -- using a one-way analysis of variance. The null hypothesis for this ANOVA test is:
+
+Answerlist
+----------
+* $H_0$: The average pain threshold is the same for all hair color groups.
+* $H_0$: The average pain threshold is different for at least one hair color group.
+* $H_0$: The average pain threshold is less than average for at least one hair color group.
+* $H_0$: The average pain threshold is greater than average for at least one hair color group.
+
+
+Solution
+========
+
+Answerlist
+----------
+* Correct
+* Incorrect
+* Incorrect
+* Incorrect
+
+Meta-information
+================
+exname: 361 Exam 2
+extype: mchoice
+exsolution: 1000
+exshuffle: TRUE
